@@ -1,0 +1,2 @@
+confluent-kafka>=2.6
+redis>=5.0

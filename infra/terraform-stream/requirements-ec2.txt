@@ -1,0 +1,5 @@
+# Python packages for the EC2 machine (producer, Redis writer, dashboard, topic creation).
+confluent-kafka>=2.6
+redis>=5.0
+streamlit>=1.40
+pandas>=2.0

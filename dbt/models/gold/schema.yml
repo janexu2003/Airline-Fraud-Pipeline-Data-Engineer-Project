@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dim_members
+    description: Loyalty member history (SCD Type 2) from the partner's daily snapshots.
+    columns:
+      - name: passenger_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+
+  - name: fct_bookings_daily
+    description: Bookings and revenue per day, origin airport and loyalty tier (tier as of the booking date).
+    columns:
+      - name: loyalty_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [NON_MEMBER, BASIC, SILVER, GOLD, PLATINUM]
+
+  - name: fraud_kpis_daily
+    description: Alerts, cards and money flagged per day and rule, relative to all bookings.
+
+  - name: fraud_alerts_enriched
+    description: Alerts with the member profile as of the alert and a recent-profile-change flag.
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+
+  - name: recon_airport_minute
+    description: Real-time (Flink) vs. batch (dbt) bookings per minute and airport.
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [match, mismatch, missing_in_realtime, missing_in_batch]

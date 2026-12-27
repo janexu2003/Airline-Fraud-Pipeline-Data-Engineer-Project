@@ -1,0 +1,18 @@
+iata,name,city,country,lat,lon
+JFK,John F. Kennedy International,New York,US,40.64,-73.78
+LAX,Los Angeles International,Los Angeles,US,33.94,-118.41
+SFO,San Francisco International,San Francisco,US,37.62,-122.38
+ORD,O'Hare International,Chicago,US,41.98,-87.90
+SEA,Seattle-Tacoma International,Seattle,US,47.45,-122.31
+YYZ,Toronto Pearson International,Toronto,CA,43.68,-79.63
+MEX,Mexico City International,Mexico City,MX,19.44,-99.07
+GRU,Sao Paulo/Guarulhos International,Sao Paulo,BR,-23.43,-46.47
+LHR,London Heathrow,London,GB,51.47,-0.45
+CDG,Paris Charles de Gaulle,Paris,FR,49.01,2.55
+FRA,Frankfurt am Main,Frankfurt,DE,50.03,8.56
+DXB,Dubai International,Dubai,AE,25.25,55.36
+SIN,Singapore Changi,Singapore,SG,1.36,103.99
+HND,Tokyo Haneda,Tokyo,JP,35.55,139.78
+NRT,Tokyo Narita,Tokyo,JP,35.77,140.39
+PVG,Shanghai Pudong International,Shanghai,CN,31.14,121.81
+SYD,Sydney Kingsford Smith,Sydney,AU,-33.95,151.18

@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw copies of the Kafka topics, written to S3 by the Flink archive job (Step 6).
+    database: awsdatacatalog
+    schema: afp_bronze
+    tables:
+      - name: bookings
+        description: Every booking message as received, including duplicates and late events.
+      - name: fraud_alerts
+        description: Every alert from the Step 4 job (re-sent alerts after job restarts included).
+      - name: airport_metrics_1m
+        description: Every update of the real-time per-minute airport counters (upsert changelog).
+
+  - name: landing
+    description: Partner files cataloged by the Glue Crawler (Step 7a).
+    database: awsdatacatalog
+    schema: afp_landing
+    tables:
+      - name: passengers
+        description: Daily loyalty-program member snapshots, one dt partition per day.

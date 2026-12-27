@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: silver_bookings
+    description: One row per booking (duplicates removed), with event time, arrival time and delay.
+    columns:
+      - name: booking_id
+        data_tests: [unique, not_null]
+      - name: card_id
+        data_tests: [not_null]
+      - name: amount_usd
+        data_tests: [not_null]
+
+  - name: silver_fraud_alerts
+    description: One row per fraud alert (repeated alerts after job restarts removed).
+    columns:
+      - name: alert_id
+        data_tests: [unique, not_null]
+      - name: rule
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [velocity, country_mismatch, card_testing]
+
+  - name: silver_member_snapshots
+    description: Loyalty members per snapshot day, typed and deduplicated.
+    columns:
+      - name: passenger_id
+        data_tests: [not_null]
+      - name: loyalty_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [BASIC, SILVER, GOLD, PLATINUM]
+
+  - name: silver_airport_metrics_realtime
+    description: Final real-time bookings per (minute, airport), as last published by Flink.

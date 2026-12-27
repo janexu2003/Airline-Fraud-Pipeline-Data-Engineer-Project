@@ -1,0 +1,84 @@
+#!/bin/bash
+# Runs once, as root, when the EC2 machine first boots. Terraform fills in the template values.
+# Log: /var/log/cloud-init-output.log   Done when /opt/afp/READY exists.
+set -euxo pipefail
+
+dnf install -y python3.11 python3.11-pip unzip
+
+# ---------------------------------------------------------------- code + Python packages
+mkdir -p /opt/afp
+cd /opt/afp
+aws s3 cp "${app_package}" app.zip --region "${region}"
+unzip -o app.zip
+rm app.zip
+python3.11 -m venv venv
+venv/bin/pip install --quiet --upgrade pip
+venv/bin/pip install --quiet -r requirements-ec2.txt
+mkdir -p data/ground_truth
+chown -R ec2-user:ec2-user /opt/afp
+
+# ---------------------------------------------------------------- settings for the services
+cat > /etc/afp.env <<EOF
+KAFKA_BOOTSTRAP=${kafka_bootstrap}
+REDIS_HOST=${redis_host}
+PRODUCER_RATE=${producer_rate}
+EOF
+
+# ---------------------------------------------------------------- Kafka topics
+sudo -u ec2-user venv/bin/python scripts/create_topics.py --bootstrap "${kafka_bootstrap}" --replication 2
+
+# ---------------------------------------------------------------- services
+cat > /etc/systemd/system/afp-redis-writer.service <<'EOF'
+[Unit]
+Description=AFP Kafka -> Redis writer
+After=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/opt/afp
+EnvironmentFile=/etc/afp.env
+ExecStart=/opt/afp/venv/bin/python sinks/redis_writer.py --bootstrap $${KAFKA_BOOTSTRAP} --redis-host $${REDIS_HOST}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/afp-dashboard.service <<'EOF'
+[Unit]
+Description=AFP Streamlit dashboard (localhost:8501, reach it with SSM port forwarding)
+After=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/opt/afp
+EnvironmentFile=/etc/afp.env
+ExecStart=/opt/afp/venv/bin/python -m streamlit run dashboard/app.py --server.port 8501 --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Not enabled: `scripts/aws_stream.sh start` starts it after the Flink jobs are RUNNING
+# (the Step 3 job only reads bookings that arrive after it starts).
+cat > /etc/systemd/system/afp-producer.service <<'EOF'
+[Unit]
+Description=AFP booking event producer
+After=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/opt/afp
+EnvironmentFile=/etc/afp.env
+ExecStart=/opt/afp/venv/bin/python producer/producer.py --bootstrap $${KAFKA_BOOTSTRAP} --rate $${PRODUCER_RATE}
+Restart=on-failure
+RestartSec=5
+EOF
+
+systemctl daemon-reload
+systemctl enable --now afp-redis-writer afp-dashboard
+
+touch /opt/afp/READY

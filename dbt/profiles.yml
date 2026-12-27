@@ -1,0 +1,15 @@
+# How dbt connects to Athena. Values come from the environment (scripts/run_batch.sh sets them
+# from .env), so nothing account-specific is hard-coded here.
+afp:
+  target: dev
+  outputs:
+    dev:
+      type: athena
+      region_name: "{{ env_var('AWS_REGION', 'us-west-2') }}"
+      database: awsdatacatalog                     # the Glue Data Catalog
+      schema: afp_silver                           # default schema (models override it)
+      work_group: afp                              # Athena workgroup from Terraform
+      s3_staging_dir: "s3://{{ env_var('LAKE_BUCKET') }}/athena-results/dbt/"
+      s3_data_dir: "s3://{{ env_var('LAKE_BUCKET') }}/dbt/"   # where dbt writes table files
+      aws_profile_name: "{{ env_var('AWS_PROFILE', 'default') }}"   # your admin profile, NOT the Flink user
+      threads: 4

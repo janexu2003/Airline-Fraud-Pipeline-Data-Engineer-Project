@@ -1,0 +1,23 @@
+# dbt project for the batch layer (Step 7b): bronze/landing (S3) -> silver -> gold, on Athena.
+name: afp_batch
+version: "1.0.0"
+config-version: 2
+profile: afp
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  afp_batch:
+    +materialized: table          # rebuilt on every run: simple, and cheap at this data size
+    +format: parquet              # columnar files: Athena reads only the columns a query needs
+    silver:
+      +schema: afp_silver         # Glue database created by Terraform
+    gold:
+      +schema: afp_gold
